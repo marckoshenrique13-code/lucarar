@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quiz de Investimento</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root{--azul:#0b2a4a;--dourado:#d4af37}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,var(--azul),#062033);color:#000;min-height:100vh;padding:28px;display:flex;align-items:flex-start;justify-content:center}
+    .wrap{max-width:900px;width:100%;background:rgba(255,255,255,0.98);border-radius:12px;padding:28px;box-shadow:0 20px 50px rgba(2,6,23,0.35)}
+    h1{color:var(--dourado);margin:0 0 8px}
+    p.lead{color:#123648;margin:0 0 18px}
+    .pergunta{margin:14px 0;padding:12px;border-radius:8px;background:rgba(3,60,91,0.03);}
+    .opcoes button{display:inline-block;margin:6px 8px 6px 0;padding:10px 14px;border-radius:8px;border:1px solid rgba(2,6,23,0.06);background:#fff;cursor:pointer}
+    .opcoes button.selected{background:linear-gradient(135deg,var(--dourado),#f7c36b);color:#001825;border:none}
+    .actions{margin-top:18px;text-align:center}
+    .btn{background:linear-gradient(135deg,var(--dourado),#f7c36b);color:#001825;padding:12px 18px;border-radius:10px;font-weight:700;text-decoration:none;border:none;cursor:pointer}
+    .note{color:#254e66;margin-top:12px;font-size:0.95rem;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Quiz de Investimento</h1>
+    <p class="lead">Responda honestamente. Ao final você receberá um relatório personalizado.</p>
+
+    <form id="quizForm">
+    </form>
+
+    <div class="actions">
+      <button id="submitBtn" class="btn">Finalizar e Ver Relatório</button>
+      <div class="note">As respostas não são enviadas a servidores — são usadas localmente para gerar seu relatório.</div>
+    </div>
+  </div>
+
+<script>
+const perguntas = [
+ 'Você prefere investimentos de alto risco e alto retorno?',
+ 'Com que frequência você acompanha o mercado financeiro? (Regularmente/ Raramente)',
+ 'Qual é o seu principal objetivo ao investir? (Acumular patrimônio/ Segurança/ Renda)',
+ 'Você já investiu em ações ou criptomoedas?',
+ 'Você se sentiria confortável vendo seu investimento cair 20% em um mês?',
+ 'Por quanto tempo pretende manter seus investimentos? (Longo prazo/ Curto prazo)',
+ 'Você entende o que é diversificação de carteira?',
+ 'Você tem reserva de emergência montada?',
+ 'Qual seria sua reação se o mercado caísse de repente?',
+ 'Você prefere segurança ou potencial de lucro?',
+ 'Você tem experiência com renda variável?',
+ 'Quanto tempo dedica a estudar investimentos por semana?',
+ 'Você acompanha influenciadores de finanças?',
+ 'Você considera investir fora do país?',
+ 'Você entende a diferença entre renda fixa e variável?'
+];
+
+const form = document.getElementById('quizForm');
+
+perguntas.forEach((texto, idx) => {
+  const div = document.createElement('div');
+  div.className = 'pergunta';
+  div.innerHTML = `<div><strong>${idx+1}.</strong> ${texto}</div>`;
+  const op = document.createElement('div');
+  op.className = 'opcoes';
+  // provide 3 options where appropriate, else yes/no
+  const options = ['Sim','Não'];
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = opt;
+    btn.onclick = () => {
+      // toggle selection, mark data
+      const siblings = op.querySelectorAll('button');
+      siblings.forEach(s => s.classList.remove('selected'));
+      btn.classList.add('selected');
+      div.dataset.answer = opt;
+    };
+    op.appendChild(btn);
+  });
+  div.appendChild(op);
+  form.appendChild(div);
+});
+
+document.getElementById('submitBtn').addEventListener('click', function(){
+  // calculate score
+  const perguntasDivs = document.querySelectorAll('.pergunta');
+  let pontuacao = 0;
+  perguntasDivs.forEach(d => {
+    const a = d.dataset.answer;
+    if(a==='Sim') pontuacao++;
+  });
+  let perfil = '';
+  if(pontuacao>=12) perfil='Arrojado';
+  else if(pontuacao>=7) perfil='Moderado';
+  else perfil='Conservador';
+
+  // create simple recommendations text based on profile
+  const recomendacoes = {
+    'Arrojado': 'Você tem alta tolerância a risco. Considere uma maior parcela em renda variável e investimentos de maior potencial, mantendo uma reserva de emergência.',
+    'Moderado': 'Você busca equilíbrio entre segurança e retorno. Misture renda fixa e variável; diversifique para reduzir risco.',
+    'Conservador': 'Você preza por segurança. Priorize renda fixa, títulos públicos e fundos conservadores; aumente gradualmente a exposição à renda variável.'
+  };
+
+  // store result in localStorage and redirect to relatorio.html
+  const result = { perfil, pontuacao, texto: recomendacoes[perfil] };
+  try{
+    localStorage.setItem('quiz_result', JSON.stringify(result));
+  }catch(e){
+    // ignore storage errors
+  }
+  window.location.href = 'relatorio.html';
+});
+</script>
+</body>
+</html>
